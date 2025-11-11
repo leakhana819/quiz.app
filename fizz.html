@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>General Knowledge Quiz</title>
+  <style>
+    body {
+      font-family: Inter, sans-serif;
+      background: linear-gradient(180deg, #f3f6fb, #eef2ff);
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .card {
+      background: white;
+      padding: 25px;
+      border-radius: 14px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+      width: 100%;
+      max-width: 600px;
+    }
+    h1 {margin: 0 0 10px;}
+    .pill {
+      background: #eef2ff;
+      padding: 6px 12px;
+      border-radius: 20px;
+      display: inline-block;
+      margin-bottom: 10px;
+      font-size: 14px;
+    }
+    .options {display: grid; gap: 10px; margin-top: 15px;}
+    .option {
+      border: 1px solid #ddd;
+      border-radius: 10px;
+      padding: 10px;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    .option:hover {transform: scale(1.03);}
+    .correct {background: rgba(34,197,94,0.15); border-color: #22c55e; color: #15803d;}
+    .wrong {background: rgba(239,68,68,0.15); border-color: #ef4444; color: #b91c1c;}
+    .disabled {pointer-events: none; opacity: 0.8;}
+    .controls {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 20px;
+    }
+    button {
+      background: #4f46e5;
+      color: white;
+      border: none;
+      padding: 10px 15px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    button:hover {background: #3730a3;}
+    button.secondary {
+      background: white;
+      border: 1px solid #ccc;
+      color: #4f46e5;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>General Knowledge Quiz</h1>
+    <div class="pill" id="progress">Question 1 of 10 | Score: 0</div>
+    <p id="questionText">Loading...</p>
+    <div class="options" id="optionsContainer"></div>
+    <div class="controls">
+      <button class="secondary" id="playAgain" style="display:none;">Play Again</button>
+      <button id="nextBtn" disabled>Next</button>
+    </div>
+  </div>
+
+  <script>
+    const allQuestions = [
+  { text: "Who was the first President of the United States?", options: ["George Washington", "John Adams", "Thomas Jefferson", "James Madison"], answer: 0 },
+  { text: "What is the chemical symbol for gold?", options: ["Au", "Ag", "Gd", "Go"], answer: 0 },
+  { text: "Which is the largest continent by land area?", options: ["Africa", "Asia", "North America", "Antarctica"], answer: 1 },
+  { text: "In computing, what does HTTP stand for?", options: ["HyperText Transfer Protocol", "High Transfer Text Process", "Host Transfer Text Protocol", "Hyperlink Text Transmission Protocol"], answer: 0 },
+  { text: "Which planet is known as the Red Planet?", options: ["Venus", "Mars", "Jupiter", "Mercury"], answer: 1 },
+  { text: "What year did the Berlin Wall fall?", options: ["1987", "1989", "1991", "1993"], answer: 1 },
+  { text: "Who wrote 'Romeo and Juliet'?", options: ["Christopher Marlowe", "William Shakespeare", "Ben Jonson", "John Webster"], answer: 1 },
+  { text: "Which river is the longest in the world?", options: ["Amazon", "Nile", "Yangtze", "Mississippi"], answer: 1 },
+  { text: "What is the capital city of Japan?", options: ["Osaka", "Kyoto", "Tokyo", "Hiroshima"], answer: 2 },
+  { text: "Which gas is most abundant in Earth’s atmosphere?", options: ["Oxygen", "Nitrogen", "Carbon Dioxide", "Argon"], answer: 1 },
+  { text: "Who painted the Mona Lisa?", options: ["Vincent van Gogh", "Leonardo da Vinci", "Michelangelo", "Pablo Picasso"], answer: 1 },
+  { text: "What is the smallest prime number?", options: ["1", "2", "3", "5"], answer: 1 },
+  { text: "Which element has the chemical symbol O?", options: ["Oxygen", "Gold", "Osmium", "Oxide"], answer: 0 },
+  { text: "Which ocean is the largest?", options: ["Atlantic", "Indian", "Pacific", "Arctic"], answer: 2 },
+  { text: "Who discovered gravity?", options: ["Albert Einstein", "Isaac Newton", "Galileo Galilei", "Nikola Tesla"], answer: 1 },
+  { text: "In which year did India gain independence?", options: ["1945", "1947", "1950", "1952"], answer: 1 },
+  { text: "Which instrument measures atmospheric pressure?", options: ["Thermometer", "Barometer", "Anemometer", "Altimeter"], answer: 1 },
+  { text: "Who invented the telephone?", options: ["Alexander Graham Bell", "Thomas Edison", "James Watt", "Nikola Tesla"], answer: 0 },
+  { text: "What is the hardest natural substance?", options: ["Gold", "Diamond", "Iron", "Quartz"], answer: 1 },
+  { text: "Which country hosted the 2016 Summer Olympics?", options: ["China", "Brazil", "Russia", "UK"], answer: 1 },
+  { text: "Which planet has the most moons?", options: ["Earth", "Jupiter", "Saturn", "Neptune"], answer: 2 },
+  { text: "Who is known as the 'Father of Computers'?", options: ["Charles Babbage", "Alan Turing", "John von Neumann", "Bill Gates"], answer: 0 },
+  { text: "Which blood type is known as the universal donor?", options: ["O+", "O−", "AB+", "AB−"], answer: 1 },
+  { text: "What is the capital of Australia?", options: ["Sydney", "Melbourne", "Canberra", "Perth"], answer: 2 },
+  { text: "Which is the largest mammal?", options: ["Elephant", "Blue Whale", "Hippopotamus", "Giraffe"], answer: 1 },
+  { text: "How many colors are there in a rainbow?", options: ["6", "7", "8", "9"], answer: 1 },
+  { text: "Which language has the most native speakers worldwide?", options: ["English", "Mandarin Chinese", "Spanish", "Hindi"], answer: 1 },
+  { text: "Which metal is liquid at room temperature?", options: ["Mercury", "Lead", "Aluminium", "Copper"], answer: 0 },
+  { text: "What is the capital city of Canada?", options: ["Toronto", "Vancouver", "Ottawa", "Montreal"], answer: 2 },
+  { text: "What is the largest desert in the world?", options: ["Sahara", "Arabian", "Gobi", "Antarctic"], answer: 3 },
+  { text: "Who was the first man to walk on the Moon?", options: ["Neil Armstrong", "Buzz Aldrin", "Yuri Gagarin", "Michael Collins"], answer: 0 },
+  { text: "Which is the fastest land animal?", options: ["Cheetah", "Lion", "Leopard", "Horse"], answer: 0 },
+  { text: "Which organ purifies blood in the human body?", options: ["Heart", "Kidney", "Liver", "Lungs"], answer: 1 },
+  { text: "Which is the national flower of India?", options: ["Rose", "Lily", "Lotus", "Jasmine"], answer: 2 },
+  { text: "How many players are there in a cricket team?", options: ["10", "11", "12", "9"], answer: 1 },
+  { text: "Which country is known as the Land of the Rising Sun?", options: ["Japan", "China", "Thailand", "Korea"], answer: 0 },
+  { text: "What is the boiling point of water at sea level?", options: ["90°C", "95°C", "100°C", "110°C"], answer: 2 },
+  { text: "Who discovered penicillin?", options: ["Louis Pasteur", "Alexander Fleming", "Marie Curie", "Edward Jenner"], answer: 1 },
+  { text: "Which planet is closest to the Sun?", options: ["Mercury", "Venus", "Earth", "Mars"], answer: 0 },
+  { text: "Which city is known as the 'City of Love'?", options: ["Venice", "Paris", "Rome", "Prague"], answer: 1 },
+  { text: "How many bones are there in the adult human body?", options: ["204", "206", "208", "210"], answer: 1 },
+  { text: "Which is the smallest country in the world?", options: ["Monaco", "Vatican City", "Malta", "San Marino"], answer: 1 },
+  { text: "What is the currency of Japan?", options: ["Yuan", "Won", "Yen", "Ringgit"], answer: 2 },
+  { text: "Who developed the theory of relativity?", options: ["Isaac Newton", "Albert Einstein", "Stephen Hawking", "Max Planck"], answer: 1 },
+  { text: "Which ocean lies on the east coast of the United States?", options: ["Pacific", "Atlantic", "Indian", "Arctic"], answer: 1 },
+  { text: "Which is the largest internal organ in the human body?", options: ["Heart", "Liver", "Lungs", "Brain"], answer: 1 },
+  { text: "What is the process by which plants make their food?", options: ["Respiration", "Photosynthesis", "Transpiration", "Osmosis"], answer: 1 },
+  { text: "Which is the national animal of Australia?", options: ["Kangaroo", "Koala", "Emu", "Platypus"], answer: 0 },
+  { text: "Which part of the brain controls balance?", options: ["Cerebrum", "Cerebellum", "Medulla", "Pons"], answer: 1 },
+  { text: "In which country were the Olympic Games invented?", options: ["Italy", "Greece", "France", "USA"], answer: 1 },
+  { text: "What is H2O commonly known as?", options: ["Oxygen", "Hydrogen", "Water", "Helium"], answer: 2 },
+  { text: "Which country is the largest producer of coffee?", options: ["India", "Brazil", "Colombia", "Ethiopia"], answer: 1 },
+  { text: "Who was the first woman to win a Nobel Prize?", options: ["Marie Curie", "Mother Teresa", "Rosalind Franklin", "Jane Goodall"], answer: 0 },
+  { text: "What is the currency of the United Kingdom?", options: ["Euro", "Dollar", "Pound Sterling", "Franc"], answer: 2 },
+  { text: "Which planet is known for its rings?", options: ["Venus", "Mars", "Saturn", "Jupiter"], answer: 2 },
+  { text: "What is the tallest mountain in the world?", options: ["K2", "Mount Everest", "Kangchenjunga", "Makalu"], answer: 1 },
+  { text: "What is the capital city of France?", options: ["London", "Paris", "Rome", "Madrid"], answer: 1 },
+  { text: "Which vitamin is produced when the skin is exposed to sunlight?", options: ["Vitamin A", "Vitamin B", "Vitamin C", "Vitamin D"], answer: 3 },
+  { text: "Which planet is known as the Blue Planet?", options: ["Mars", "Venus", "Earth", "Neptune"], answer: 2 },
+  { text: "Who wrote the national anthem of India?", options: ["Rabindranath Tagore", "Bankim Chandra Chatterjee", "Sarojini Naidu", "Mahatma Gandhi"], answer: 0 },
+  { text: "Which metal is used in thermometers?", options: ["Mercury", "Lead", "Copper", "Iron"], answer: 0 },
+  { text: "What is the national bird of the USA?", options: ["Bald Eagle", "Sparrow", "Hawk", "Falcon"], answer: 0 },
+  { text: "In which year did World War II end?", options: ["1944", "1945", "1946", "1947"], answer: 1 },
+  { text: "Which is the largest island in the world?", options: ["Greenland", "Madagascar", "Borneo", "New Guinea"], answer: 0 },
+  { text: "What is the study of earthquakes called?", options: ["Meteorology", "Seismology", "Geology", "Volcanology"], answer: 1 },
+  { text: "Who invented the light bulb?", options: ["Thomas Edison", "Nikola Tesla", "James Watt", "Benjamin Franklin"], answer: 0 },
+  { text: "What is the freezing point of water in Celsius?", options: ["0°C", "10°C", "32°C", "100°C"], answer: 0 },
+  { text: "Which gas do humans exhale during respiration?", options: ["Oxygen", "Nitrogen", "Carbon Dioxide", "Helium"], answer: 2 },
+  { text: "Which Indian city is known as the 'Pink City'?", options: ["Delhi", "Jaipur", "Udaipur", "Agra"], answer: 1 },
+  { text: "Who discovered America in 1492?", options: ["Vasco da Gama", "Christopher Columbus", "Ferdinand Magellan", "Marco Polo"], answer: 1 },
+  { text: "What is the largest planet in our solar system?", options: ["Earth", "Saturn", "Jupiter", "Uranus"], answer: 2 },
+  { text: "Which continent is known as the Dark Continent?", options: ["Asia", "Africa", "Europe", "Australia"], answer: 1 },
+  { text: "Which Indian festival is known as the Festival of Lights?", options: ["Holi", "Diwali", "Navratri", "Pongal"], answer: 1 },
+  { text: "Who was the first person to go into space?", options: ["Neil Armstrong", "Yuri Gagarin", "Buzz Aldrin", "Alan Shepard"], answer: 1 },
+  { text: "What is the process of water vapor turning into liquid called?", options: ["Evaporation", "Condensation", "Precipitation", "Sublimation"], answer: 1 },
+  { text: "Which organ in the human body produces insulin?", options: ["Liver", "Pancreas", "Kidney", "Heart"], answer: 1 },
+  { text: "What is the national currency of China?", options: ["Yuan", "Yen", "Won", "Ruble"], answer: 0 },
+  { text: "Which is the longest mountain range in the world?", options: ["Andes", "Himalayas", "Rockies", "Alps"], answer: 0 },
+  { text: "Which Indian leader is known as the Iron Man of India?", options: ["Jawaharlal Nehru", "Sardar Vallabhbhai Patel", "Subhas Chandra Bose", "Bhagat Singh"], answer: 1 },
+  { text: "What is the main source of energy for Earth?", options: ["Moon", "Sun", "Stars", "Fire"], answer: 1 },
+  { text: "What does CPU stand for?", options: ["Central Process Unit", "Central Processing Unit", "Control Process Unit", "Computer Power Unit"], answer: 1 },
+  { text: "Which is the smallest ocean in the world?", options: ["Arctic", "Indian", "Atlantic", "Southern"], answer: 0 },
+  { text: "Who painted the ceiling of the Sistine Chapel?", options: ["Michelangelo", "Raphael", "Leonardo da Vinci", "Donatello"], answer: 0 },
+  { text: "What is the capital of Italy?", options: ["Venice", "Rome", "Milan", "Florence"], answer: 1 },
+  { text: "Which planet is farthest from the Sun?", options: ["Uranus", "Neptune", "Pluto", "Saturn"], answer: 1 },
+  { text: "What is the national sport of Canada?", options: ["Cricket", "Lacrosse", "Ice Hockey", "Baseball"], answer: 2 },
+  { text: "Which is the fastest bird in the world?", options: ["Peregrine Falcon", "Eagle", "Hawk", "Ostrich"], answer: 0 },
+  { text: "Who wrote 'The Odyssey'?", options: ["Homer", "Plato", "Aristotle", "Socrates"], answer: 0 },
+  { text: "What is the largest organ in the human body?", options: ["Liver", "Skin", "Heart", "Lungs"], answer: 1 },
+  { text: "Which planet is known as the Morning Star?", options: ["Mercury", "Venus", "Mars", "Earth"], answer: 1 },
+  { text: "Which Indian city is located on the banks of the River Ganga?", options: ["Delhi", "Varanasi", "Kolkata", "Patna"], answer: 1 },
+  { text: "Who was the first woman Prime Minister of India?", options: ["Sonia Gandhi", "Indira Gandhi", "Pratibha Patil", "Sarojini Naidu"], answer: 1 },
+  { text: "Which planet is the hottest in the solar system?", options: ["Mercury", "Venus", "Earth", "Mars"], answer: 1 },
+  { text: "Who was the Greek god of the sea?", options: ["Zeus", "Poseidon", "Hades", "Apollo"], answer: 1 },
+  { text: "In which direction does the Sun rise?", options: ["North", "South", "East", "West"], answer: 2 },
+  { text: "What is the main gas found in the air we breathe?", options: ["Oxygen", "Hydrogen", "Nitrogen", "Carbon Dioxide"], answer: 2 },
+  { text: "What is the color of chlorophyll?", options: ["Green", "Yellow", "Red", "Blue"], answer: 0 },
+  { text: "What is the capital city of Russia?", options: ["Moscow", "Saint Petersburg", "Kiev", "Minsk"], answer: 0 },
+  { text: "Which planet takes the shortest time to orbit the Sun?", options: ["Mercury", "Venus", "Earth", "Mars"], answer: 0 },
+  { text: "Who developed the polio vaccine?", options: ["Alexander Fleming", "Louis Pasteur", "Jonas Salk", "Edward Jenner"], answer: 2 },
+  { text: "What is the name of the largest rainforest on Earth?", options: ["Congo", "Amazon", "Daintree", "Borneo"], answer: 1 }
+];
+ // 👉 Add up to 1000 questions here later
+  
+
+    let unusedQuestions = [...allQuestions];
+    let currentSet = [];
+    let currentIndex = 0;
+    let score = 0;
+    let answered = false;
+
+    const questionText = document.getElementById("questionText");
+    const optionsContainer = document.getElementById("optionsContainer");
+    const progress = document.getElementById("progress");
+    const nextBtn = document.getElementById("nextBtn");
+    const playAgainBtn = document.getElementById("playAgain");
+
+    function shuffle(array) {
+      return array.sort(() => Math.random() - 0.5);
+    }
+
+    function pickQuestions() {
+      if (unusedQuestions.length < 10) {
+        unusedQuestions = [...allQuestions]; // Reset when all used
+      }
+      const chosen = shuffle(unusedQuestions).slice(0, 10);
+      unusedQuestions = unusedQuestions.filter(q => !chosen.includes(q));
+      return chosen;
+    }
+
+    function startQuiz() {
+      currentSet = pickQuestions();
+      currentIndex = 0;
+      score = 0;
+      playAgainBtn.style.display = "none";
+      nextBtn.style.display = "inline-block";
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      const q = currentSet[currentIndex];
+      questionText.textContent = q.text;
+      progress.textContent = `Question ${currentIndex + 1} of ${currentSet.length} | Score: ${score}`;
+      optionsContainer.innerHTML = "";
+      q.options.forEach((opt, i) => {
+        const div = document.createElement("div");
+        div.className = "option";
+        div.textContent = opt;
+        div.onclick = () => selectOption(div, i);
+        optionsContainer.appendChild(div);
+      });
+      answered = false;
+      nextBtn.disabled = true;
+    }
+
+    function selectOption(selectedDiv, index) {
+      if (answered) return;
+      answered = true;
+      const q = currentSet[currentIndex];
+      const options = document.querySelectorAll(".option");
+      options.forEach(o => o.classList.add("disabled"));
+      if (index === q.answer) {
+        selectedDiv.classList.add("correct");
+        score++;
+      } else {
+        selectedDiv.classList.add("wrong");
+        options[q.answer].classList.add("correct");
+      }
+      nextBtn.disabled = false;
+    }
+
+    nextBtn.onclick = () => {
+      if (!answered) return;
+      currentIndex++;
+      if (currentIndex < currentSet.length) {
+        renderQuestion();
+      } else {
+        showFinal();
+      }
+    };
+
+    function showFinal() {
+      questionText.textContent = `🎉 Quiz Completed! You scored ${score} out of ${currentSet.length}.`;
+      optionsContainer.innerHTML = "";
+      progress.textContent = `Final Score: ${score}`;
+      nextBtn.style.display = "none";
+      playAgainBtn.style.display = "inline-block";
+    }
+
+    playAgainBtn.onclick = startQuiz;
+
+    window.onload = startQuiz;
+  </script>
+</body>
+</html>
